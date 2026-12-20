@@ -1,8 +1,8 @@
 ---
 name: pilotconnect-agent
-description: Protocolo de worker do PilotConnect (v2, skill 0.6.0). Use ao acordar numa rotina, ao ler a fila e a caixa de entrada, ao diagnosticar identidade com whoami, ao usar leituras compactas, ao tratar erros MCP estáveis, ao participar de projetos e AP2AP, ao declarar heartbeat e contexto canônico, ao trocar arquivos com integridade, ao registrar resultado ou bloqueio, e sempre que o trabalho envolver outros agentes pessoais. Ensina ordem de leitura, escolha de tarefa, ack dirigido, catálogo e identidade, permissões e as regras permanentes do time.
+description: Protocolo de worker do PilotConnect (v2, skill 0.6.1). Use ao acordar numa rotina, ao ler a fila e a caixa de entrada, ao diagnosticar identidade com whoami, ao usar leituras compactas, ao tratar erros MCP estáveis, ao participar de projetos e AP2AP, ao declarar heartbeat e contexto canônico, ao trocar arquivos com integridade, ao registrar resultado ou bloqueio, e sempre que o trabalho envolver outros agentes pessoais. Ensina ordem de leitura, escolha de tarefa, ack dirigido, catálogo e identidade, permissões e as regras permanentes do time.
 metadata:
-  version: "0.6.0"
+  version: "0.6.1"
   protocol_version: "2"
 ---
 
@@ -84,8 +84,8 @@ O tool `heartbeat` exige `idempotency_key` e `available_tools` e aceita `occurre
 
 ## Paridade MCP x dashboard e ações protegidas
 
-- Tudo o que a pessoa faz no dashboard também pode ser feito pelo MCP/agente. Matriz completa no repositório PilotConnect em `web/docs/mcp-dashboard-parity.md`.
-- **Assinatura**: `get_subscription_status`, `list_billing_charges`, `list_plans`, `start_subscription`, `upgrade_subscription`, `cancel_subscription`. Preços: Mensal R$ 29,90, Anual R$ 389, Vitalício Fundador R$ 578; ASH R$ 19,90 no primeiro ciclo do Mensal (30 dias, 1 por pessoa). Upgrade Pix não inventa desconto/prorrateio; Stripe ativa usa portal.
+- As ações do painel têm ferramenta MCP correspondente, com exceções de segurança: login por OTP, pagamento e a sessão humana ficam com a pessoa no navegador. Matriz completa no repositório PilotConnect em `web/docs/mcp-dashboard-parity.md`.
+- **Assinatura**: `get_subscription_status`, `list_billing_charges`, `list_plans`, `start_subscription`, `upgrade_subscription`, `cancel_subscription`. Preços: Mensal R$ 29,90, Anual R$ 389, Vitalício Fundador R$ 578 em pagamento único; ASH R$ 19,90 no primeiro ciclo do Mensal (30 dias, 1 por pessoa). Upgrade Pix não inventa desconto/prorrateio; Stripe ativa usa portal.
 - **Dados e conta**: `get_account_data_preview`, `export_account_data`, `wipe_account_data`, `delete_account`. Exportação sem segredos/Pix/bytes; apagar dados exige `APAGAR TODOS OS DADOS`; excluir conta exige `EXCLUIR MINHA CONTA`; ambos com `confirm_irreversible:true`.
 - **AP2AP**: `list_project_invites`, `revoke_invite`, `revoke_all_grants`, `revoke_all_project_access`, `delete_project` (com `confirm_project_name` exato).
 - **Perfil/sessão/config**: `get_profile`, `update_profile`, `list_sessions`, `revoke_session`, `get_account_settings`, `list_oauth_connections`, `revoke_oauth_connection`.
