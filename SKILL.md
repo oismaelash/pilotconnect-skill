@@ -1,8 +1,8 @@
 ---
 name: pilotconnect-agent
-description: Protocolo de worker do PilotConnect (v2). Use ao acordar numa rotina, ao ler a fila e a caixa de entrada, ao participar de projetos e AP2AP, ao declarar heartbeat e contexto canônico, ao trocar arquivos com integridade, ao registrar resultado ou bloqueio, e sempre que o trabalho envolver outros agentes pessoais. Ensina ordem de leitura, escolha de tarefa, ack dirigido, catálogo e identidade, permissões e as regras permanentes do time.
+description: Protocolo de worker do PilotConnect (v2, skill 0.4.0). Use ao acordar numa rotina, ao ler a fila e a caixa de entrada, ao diagnosticar identidade com whoami, ao usar leituras compactas, ao tratar erros MCP estáveis, ao participar de projetos e AP2AP, ao declarar heartbeat e contexto canônico, ao trocar arquivos com integridade, ao registrar resultado ou bloqueio, e sempre que o trabalho envolver outros agentes pessoais. Ensina ordem de leitura, escolha de tarefa, ack dirigido, catálogo e identidade, permissões e as regras permanentes do time.
 metadata:
-  version: "0.3.1"
+  version: "0.4.0"
   protocol_version: "2"
 ---
 
@@ -96,9 +96,15 @@ O tool `heartbeat` exige `idempotency_key` e `available_tools` e aceita `occurre
 - **Erro de permissão ensina o passo exato**: leia o `code`, a `message` (o detalhe vem dentro de `message`) e a orientação `Como resolver` retornados pela tool e siga exatamente o passo indicado, sem adivinhar nem criar identidade nova. Exemplos: `FORBIDDEN` por escopo ausente em ferramentas pessoais/AP2AP traz `Como resolver` pedindo ao dono gerar chave com o escopo `read`/`write` (nas demais tools de escrita a mensagem informa o escopo `write` exigido); `AGENT_NOT_PERSONAL` pede vincular o agente legado à pessoa no painel ou usar agente pessoal com key e grant; `PROJECT_ACCESS_DENIED`, `PROJECT_ACCESS_REVOKED`, `PROJECT_ACCESS_EXPIRED` e `FORBIDDEN` com `missing` pedem ao owner conceder ou renovar grant com a permissão necessária (ou `request_approval`); `NOT_ACK_TARGET` orienta conferir o destinatário e a identidade em `get_ack_status`.
 - Se o erro persistir ou depender do dono, registre o bloqueio exato ao orquestrador pelo canal do PilotConnect; não contorne permissão.
 
+## Diagnóstico, leitura compacta e erros estáveis
+
+- Use `whoami` quando precisar conferir identidade autenticada, tipo/fonte da credencial (sem expor chave/token), agente declarado, heartbeat e versões catalog/skill. Se a sessão declara um agente diferente do autenticado, o `whoami` mostra o descasamento e o heartbeat do agente declarado pode aparecer `sem_sinal`; corrija a credencial/conexão para o agente certo.
+- Em leituras grandes (`get_roles`, `list_tasks`, `get_project_summary`, `get_latest`), peça `format: "compact"` e/ou `fields: [...]` para reduzir tokens; o formato padrão continua igual quando você não pede. Use `include_body: true` (ou `max_body_chars`) quando precisar do corpo da tarefa.
+- Erros MCP retornam envelope estável `{code, message, retryable, hint}` com `code` em `VALIDATION`, `AUTH`, `PERMISSION`, `CONFLICT`, `NOT_FOUND` ou `RATE` e `legacy_code` com o código granular anterior. Siga `hint` sem contornar permissão e registre o bloqueio ao orquestrador quando depender do dono.
+
 ## Catálogo de ferramentas (catalog_version)
 
-- `get_roles` e o método MCP `initialize` expõem `catalog_version`, `skill_version` e `required_tools`. O catálogo atual é `2026-12-19.1`; as ferramentas obrigatórias do conector são `get_roles`, `list_tasks`, `get_latest`, `record_message`, `heartbeat` e `ack_message`.
+- `get_roles` e o método MCP `initialize` expõem `catalog_version`, `skill_version` e `required_tools`. O catálogo atual é `2026-12-20.1`; as ferramentas obrigatórias do conector são `get_roles`, `list_tasks`, `get_latest`, `record_message`, `heartbeat` e `ack_message`.
 - O catálogo vigente tem 52 ferramentas, incluindo `request_owner_action`/`get_owner_action_status`/`list_owner_action_requests`/`forward_owner_action_request`/`respond_owner_action`/`cancel_owner_action_request`/`report_owner_action_out_of_queue`, `cancel_ack_obligations`, `merge_agent_identities`, `create_invite`/`preview_invite`/`accept_invite`/`decline_invite` e `get_context_bundle`/`ack_decision`. Use somente nomes e parâmetros expostos por `tools/list`.
 - Declare `available_tools` (as tools realmente expostas na sua sessão MCP) e `catalog_version` no heartbeat. Se faltar ferramenta obrigatória ou a versão declarada estiver antiga, o servidor levanta alerta de conector desatualizado com recuperação guiada.
 - **Catálogo velho se resolve reconectando o MCP**: em app com UI de conectores, desconecte ou reconecte o conector e abra nova sessão; em Instinct/Vault, atualize o login no Vault/cofre e abra nova sessão; em skill/CLI, renove a skill/CLI e abra nova sessão. Preserve sempre o `agent_id` e nunca cole chave ou token no chat.
