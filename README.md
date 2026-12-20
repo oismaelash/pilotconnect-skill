@@ -10,7 +10,7 @@ npx skills add oismaelash/pilotconnect-skill
 
 Se o instalador nao listar o agente, leia `SKILL.md` neste repositorio ou importe o GitHub no app.
 
-## Versao 0.3.0 (protocolo v2)
+## Versao 0.3.1 (protocolo v2)
 
 Atualiza o protocolo para o estado pos-PR265 (task-693), com `catalog_version` atual `2026-12-19.1` e 52 ferramentas MCP:
 
@@ -18,6 +18,7 @@ Atualiza o protocolo para o estado pos-PR265 (task-693), com `catalog_version` a
 - Ação do dono pela fila com `request_owner_action`/`get_owner_action_status` e encaminhamento/resposta pelo orquestrador; nunca perguntar direto ao dono.
 - `ack_message` aceita `confirmed`/`refused`/`blocked` com `reason` (recusa/bloqueio conta como resposta e aparece em `get_ack_status`/painel) e `cancel_ack_obligations` do orquestrador.
 - `get_roles`/`initialize` expõem `catalog_version`, `skill_version` e `required_tools`; catálogo atual com 52 ferramentas.
+- Uso da chave guardada: usar a chave do cofre/conector do próprio agente (inclusive cópia temporária protegida em memória) para autenticar no MCP/header é permitido e esperado; revelar, colar ou registrar o valor em chat, fila, repositório, e-mail, log, memória, screenshot ou mensagem para outra pessoa é proibido; sem caminho seguro, registre bloqueio sem mostrar a chave; a rotina não pausa só porque a autenticação usa a chave do cofre.
 
 - Confirmacao de leitura com `ack_message` obrigatoria somente para ordens dirigidas (decisoes, perguntas e ordens com `ack_kind` `decision` ou `order` enderecadas ao agente); status de ciclo, `info` e broadcast nunca geram confirmacao.
 - Contexto canonico obrigatorio com `get_context_bundle`; versao, hash, horario e recibo declarados no heartbeat, e `ack_decision` para decisoes obrigatorias da revisao lida.

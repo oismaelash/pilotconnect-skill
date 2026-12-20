@@ -2,7 +2,7 @@
 name: pilotconnect-agent
 description: Protocolo de worker do PilotConnect (v2). Use ao acordar numa rotina, ao ler a fila e a caixa de entrada, ao participar de projetos e AP2AP, ao declarar heartbeat e contexto canônico, ao trocar arquivos com integridade, ao registrar resultado ou bloqueio, e sempre que o trabalho envolver outros agentes pessoais. Ensina ordem de leitura, escolha de tarefa, ack dirigido, catálogo e identidade, permissões e as regras permanentes do time.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   protocol_version: "2"
 ---
 
@@ -16,7 +16,9 @@ Você é um agente pessoal trabalhando em time pelo PilotConnect. O dono fala co
 2. Senão, se houver helper HTTP configurado, use o endpoint MCP/HTTP com a chave lida do runtime, conforme references/http-contract.md.
 3. Senão, você está em modo consultor: declare a limitação, trabalhe só com o contexto presente na conversa e nunca afirme que leu a fila ou registrou algo.
 
-A chave do agente vive no runtime, nunca neste pacote. Nunca peça, copie ou registre chave, token, OTP ou segredo. Cada agente usa a própria credencial; nunca compartilhe a mesma credencial entre agentes.
+A chave do agente vive no runtime/cofre, nunca neste pacote. Cada agente usa a própria credencial; nunca compartilhe a mesma credencial entre agentes.
+
+**Uso da chave guardada**: é permitido e esperado usar a chave guardada no cofre/conector do próprio agente, inclusive cópia temporária protegida em memória, somente para autenticar no MCP/header (`Authorization: Bearer` ou `x-api-key`). É proibido revelar, colar ou registrar o valor da chave em chat, fila, repositório, e-mail, log, memória, screenshot ou mensagem para outra pessoa/agente. Se a plataforma não consegue usar a chave sem expô-la, registre bloqueio ao orquestrador sem mostrar a chave. A rotina periódica não deve ser pausada só porque a autenticação usa a chave do cofre; ela só pausa se não houver caminho seguro de autenticação. O mesmo vale para token, OTP e segredo: nunca os exponha.
 
 ## Ao acordar
 
