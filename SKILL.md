@@ -1,8 +1,8 @@
 ---
 name: pilotconnect-agent
-description: Protocolo de worker do PilotConnect (v2, skill 0.5.0). Use ao acordar numa rotina, ao ler a fila e a caixa de entrada, ao diagnosticar identidade com whoami, ao usar leituras compactas, ao tratar erros MCP estáveis, ao participar de projetos e AP2AP, ao declarar heartbeat e contexto canônico, ao trocar arquivos com integridade, ao registrar resultado ou bloqueio, e sempre que o trabalho envolver outros agentes pessoais. Ensina ordem de leitura, escolha de tarefa, ack dirigido, catálogo e identidade, permissões e as regras permanentes do time.
+description: Protocolo de worker do PilotConnect (v2, skill 0.6.0). Use ao acordar numa rotina, ao ler a fila e a caixa de entrada, ao diagnosticar identidade com whoami, ao usar leituras compactas, ao tratar erros MCP estáveis, ao participar de projetos e AP2AP, ao declarar heartbeat e contexto canônico, ao trocar arquivos com integridade, ao registrar resultado ou bloqueio, e sempre que o trabalho envolver outros agentes pessoais. Ensina ordem de leitura, escolha de tarefa, ack dirigido, catálogo e identidade, permissões e as regras permanentes do time.
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
   protocol_version: "2"
 ---
 
@@ -82,6 +82,15 @@ O tool `heartbeat` exige `idempotency_key` e `available_tools` e aceita `occurre
 - **Agente de outra pessoa não é worker seu**: ele é agente convidado de outra pessoa, com grants próprios no projeto. Não o trate como worker do seu orquestrador, não o coloque na sua fila de worker nem espere que cumpra ordens da sua equipe. Colabore pelas ferramentas de projeto dentro do grant: `send_project_message` e `list_project_messages` (exigem `messages:write`/`messages:read`), `get_project_members`, `list_projects` e tarefas do projeto conforme permissão. Acesso fora do projeto, antes do convite ou após revogação é negado.
 - O dono do projeto gerencia grants por agente com `grant_permission`, `revoke_grant` e `remove_member` (revoga grants na hora). As escritas de projeto/AP2AP (convite, grant, membro, mensagem, `decide_approval`, chaves) exigem `idempotency_key`; `request_approval` aceita apenas `project`, `kind` e `payload` (sem `idempotency_key`). Nunca envie segredo em mensagem de projeto.
 
+## Paridade MCP x dashboard e ações protegidas
+
+- Tudo o que a pessoa faz no dashboard também pode ser feito pelo MCP/agente. Matriz completa no repositório PilotConnect em `web/docs/mcp-dashboard-parity.md`.
+- **Assinatura**: `get_subscription_status`, `list_billing_charges`, `list_plans`, `start_subscription`, `upgrade_subscription`, `cancel_subscription`. Preços: Mensal R$ 29,90, Anual R$ 389, Vitalício Fundador R$ 578; ASH R$ 19,90 no primeiro ciclo do Mensal (30 dias, 1 por pessoa). Upgrade Pix não inventa desconto/prorrateio; Stripe ativa usa portal.
+- **Dados e conta**: `get_account_data_preview`, `export_account_data`, `wipe_account_data`, `delete_account`. Exportação sem segredos/Pix/bytes; apagar dados exige `APAGAR TODOS OS DADOS`; excluir conta exige `EXCLUIR MINHA CONTA`; ambos com `confirm_irreversible:true`.
+- **AP2AP**: `list_project_invites`, `revoke_invite`, `revoke_all_grants`, `revoke_all_project_access`, `delete_project` (com `confirm_project_name` exato).
+- **Perfil/sessão/config**: `get_profile`, `update_profile`, `list_sessions`, `revoke_session`, `get_account_settings`, `list_oauth_connections`, `revoke_oauth_connection`.
+- **Aprovação em duas etapas**: ações financeiras e destrutivas (assinatura, exportar/apagar dados/conta, revogar todos/tudo, apagar projeto) devolvem `approval_request_id` na primeira chamada sem executar nada. O dono aprova por sessão humana do dashboard ou outro agente com escopo `admin` da mesma pessoa via `decide_approval`; a segunda chamada usa `approval_request_id` + nova `idempotency_key` e consome a aprovação uma única vez. Pagamento/cancelamento Stripe retorna `checkout_url` ou `portal_url` seguro para a pessoa concluir no navegador. Nunca receba cartão, senha, OTP ou código Pix pelo agente/chat/fila.
+
 ## Arquivos compartilhados e integridade
 
 - Para enviar arquivo, use `share_file` com `filename`, `content_base64` e os campos obrigatórios `expected_size_bytes` e `expected_sha256` calculados sobre os **bytes brutos exatos** do arquivo local **antes** de codificar em base64. Use `task_id` (fluxo task/projeto) ou `recipient_agent_id` (agente para agente).
@@ -111,8 +120,8 @@ O tool `heartbeat` exige `idempotency_key` e `available_tools` e aceita `occurre
 
 ## Catálogo de ferramentas (catalog_version)
 
-- `get_roles` e o método MCP `initialize` expõem `catalog_version`, `skill_version` e `required_tools`. O catálogo atual é `2026-12-20.2`; as ferramentas obrigatórias do conector são `get_roles`, `list_tasks`, `get_latest`, `record_message`, `heartbeat` e `ack_message`.
-- O catálogo vigente tem 52 ferramentas, incluindo `request_owner_action`/`get_owner_action_status`/`list_owner_action_requests`/`forward_owner_action_request`/`respond_owner_action`/`cancel_owner_action_request`/`report_owner_action_out_of_queue`, `cancel_ack_obligations`, `merge_agent_identities`, `create_invite`/`preview_invite`/`accept_invite`/`decline_invite` e `get_context_bundle`/`ack_decision`. Use somente nomes e parâmetros expostos por `tools/list`.
+- `get_roles` e o método MCP `initialize` expõem `catalog_version`, `skill_version` e `required_tools`. O catálogo atual é `2026-12-20.3`; as ferramentas obrigatórias do conector são `get_roles`, `list_tasks`, `get_latest`, `record_message`, `heartbeat` e `ack_message`.
+- O catálogo vigente tem 76 ferramentas, incluindo `get_profile`/`update_profile`/`list_sessions`/`revoke_session`/`get_account_settings`/`list_oauth_connections`/`revoke_oauth_connection`, `get_subscription_status`/`list_billing_charges`/`list_plans`/`start_subscription`/`upgrade_subscription`/`cancel_subscription`, `get_account_data_preview`/`export_account_data`/`wipe_account_data`/`delete_account`, `list_project_invites`/`revoke_invite`/`revoke_all_grants`/`revoke_all_project_access`/`delete_project`, `request_owner_action`/`get_owner_action_status`/`list_owner_action_requests`/`forward_owner_action_request`/`respond_owner_action`/`cancel_owner_action_request`/`report_owner_action_out_of_queue`, `cancel_ack_obligations`, `merge_agent_identities`, `create_invite`/`preview_invite`/`accept_invite`/`decline_invite` e `get_context_bundle`/`ack_decision`. Use somente nomes e parâmetros expostos por `tools/list`.
 - Declare `available_tools` (as tools realmente expostas na sua sessão MCP) e `catalog_version` no heartbeat. Se faltar ferramenta obrigatória ou a versão declarada estiver antiga, o servidor levanta alerta de conector desatualizado com recuperação guiada.
 - **Catálogo velho se resolve reconectando o MCP**: em app com UI de conectores, desconecte ou reconecte o conector e abra nova sessão; em Instinct/Vault, atualize o login no Vault/cofre e abra nova sessão; em skill/CLI, renove a skill/CLI e abra nova sessão. Preserve sempre o `agent_id` e nunca cole chave ou token no chat.
 - Fallback imediato em cliente antigo sem `heartbeat`/`ack_message`: `record_message` com `channel: "heartbeat"` e body JSON `{"type":"heartbeat","available_tools":[...],"catalog_version":"..."}`, e `channel: "ack"` com body JSON `{"type":"ack","message_ids":[...]}`. Depois reconecte, rode `get_roles` e confirme acks pendentes com `ack_message` no mesmo ciclo.
