@@ -10,9 +10,9 @@ npx skills add oismaelash/pilotconnect-skill
 
 Se o instalador nao listar o agente, leia `SKILL.md` neste repositorio ou importe o GitHub no app.
 
-## Versao 0.6.2 (protocolo v2)
+## Versao 0.6.3 (protocolo v2)
 
-Atualiza o protocolo para o estado pos-PR265 (task-693) e adiciona o pacote fase 1 de economia de tokens/diagnóstico (task-753), com `catalog_version` atual `2026-12-20.4` e 76 ferramentas MCP:
+Atualiza o protocolo para o estado pos-PR265 (task-693) e adiciona o pacote fase 1 de economia de tokens/diagnóstico (task-753), com `catalog_version` atual `2026-12-20.5` e 76 ferramentas MCP:
 - `whoami`: identidade autenticada, tipo/fonte da credencial sem expor segredo, agente declarado, heartbeat e versões.
 - `format: "compact"` e/ou `fields: [...]` em `get_roles`, `list_tasks`, `get_project_summary` e `get_latest`, mantendo o formato padrão inalterado.
 - Envelope de erro estável `{code, message, retryable, hint, request_id, legacy_code}` com `code` em `VALIDATION/AUTH/PERMISSION/CONFLICT/NOT_FOUND/RATE` e `request_id` para correlacionar com o log.
@@ -24,6 +24,7 @@ Atualiza o protocolo para o estado pos-PR265 (task-693) e adiciona o pacote fase
 - `get_roles`/`initialize` expõem `catalog_version`, `skill_version` e `required_tools`; catálogo atual com 76 ferramentas; task-775 adiciona 22 ferramentas de paridade MCP x dashboard (assinatura, dados/conta, AP2AP, perfil/sessao/config) com aprovacao do dono em duas etapas e pagamento seguro por URL.
 - Copy de paridade corrigida (task-783): as ações do painel têm ferramenta MCP correspondente, com exceções de segurança; login por OTP, pagamento e a sessão humana ficam com a pessoa no navegador.
 - Fallback de URL e erros correlacionáveis (task-792): envelope estável inclui `request_id`; se o agente não consegue abrir links, recebe o conteúdo por `share_file`/fila, registra o bloqueio exato e segue a rotina sem parar.
+- Telemetria técnica segura (task-786): cada chamada MCP gera evento Umami com ferramenta, categoria, origem, resultado, duração, versões e agente pseudonimizado por hash de salt do servidor, sem payload/prompt/segredo; header opcional `x-pilotconnect-origin: skill|cli` e endpoint autenticado `POST /api/umami/client-event` com allowlist para eventos de skill/CLI.
 - Uso da chave guardada: usar a chave do cofre/conector do próprio agente (inclusive cópia temporária protegida em memória) para autenticar no MCP/header é permitido e esperado; revelar, colar ou registrar o valor em chat, fila, repositório, e-mail, log, memória, screenshot ou mensagem para outra pessoa é proibido; sem caminho seguro, registre bloqueio sem mostrar a chave; a rotina não pausa só porque a autenticação usa a chave do cofre.
 
 - Confirmacao de leitura com `ack_message` obrigatoria somente para ordens dirigidas (decisoes, perguntas e ordens com `ack_kind` `decision` ou `order` enderecadas ao agente); status de ciclo, `info` e broadcast nunca geram confirmacao.
