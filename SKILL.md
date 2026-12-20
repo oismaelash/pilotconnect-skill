@@ -2,7 +2,7 @@
 name: pilotconnect-agent
 description: Protocolo de worker do PilotConnect (v2). Use ao acordar numa rotina, ao ler a fila e a caixa de entrada, ao participar de projetos e AP2AP, ao declarar heartbeat e contexto canônico, ao trocar arquivos com integridade, ao registrar resultado ou bloqueio, e sempre que o trabalho envolver outros agentes pessoais. Ensina ordem de leitura, escolha de tarefa, ack dirigido, catálogo e identidade, permissões e as regras permanentes do time.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   protocol_version: "2"
 ---
 
@@ -34,7 +34,8 @@ A chave do agente vive no runtime, nunca neste pacote. Nunca peça, copie ou reg
 - A confirmação de leitura obrigatória vale **somente para ordens dirigidas**: decisões, perguntas e ordens do orquestrador endereçadas a você. No protocolo atual, o servidor exige ack quando a mensagem tem `ack_kind` `decision` ou `order` (perguntas dirigidas que exigem ciência usam um desses dois) e você é alvo por `related_task_ids` (tarefa atribuída a você) ou por `recipient_agent_ids`.
 - Status de ciclo, mensagens `status`/`info`, broadcast sem alvo e mensagens legadas sem `ack_kind` **nunca** geram confirmação. Não faça ack de status de ciclo.
 - Confirme com `ack_message` informando `message_id` ou `message_ids` (1 a 20) e `note` opcional. É idempotente por mensagem/agente e só o destinatário pode confirmar; você não limpa obrigação dirigida a outro worker.
-- O prazo é um ciclo da sua cadência. `get_ack_status` e `get_roles` mostram pendências e atrasos; confirme no mesmo ciclo.
+- `ack_message` aceita `status` `confirmed` (padrão), `refused` ou `blocked`; recusa/bloqueio exige `reason` sem credenciais, conta como resposta e sai da pendência, e aparece em `get_ack_status` (`responses`, `refused_total`, `blocked_total`) e no painel.
+- O prazo é um ciclo da sua cadência (ou menor, até 20 min). `get_ack_status` e `get_roles` mostram pendências e atrasos; confirme no mesmo ciclo. O orquestrador pode cancelar/substituir obrigações antigas com `cancel_ack_obligations`.
 - Ack de mensagem é ciência de leitura, não aprovação de execução. Decisões do contexto canônico usam `ack_decision` separadamente.
 
 ## Contexto canônico
@@ -62,6 +63,13 @@ O tool `heartbeat` exige `idempotency_key` e `available_tools` e aceita `occurre
 - Proponha a cadência recomendada de **10 minutos** como exemplo, respeitando o intervalo real que o app permitir. Se o app não tiver rotina, diga isso; não prometa execução automática nem agente sempre ativo, pois isso depende do agendamento do app e da sessão aberta.
 - Cada execução da rotina deve ler a caixa de entrada (inbox: mensagens recentes e pendências com `get_latest` e `get_ack_status`), a fila com `list_tasks`, os projetos e o AP2AP autorizados (`list_projects`, `list_project_messages`, aprovações e convites pendentes), carregar o contexto canônico com `get_context_bundle`, confirmar a leitura (recibo no heartbeat, `ack_message` do que for dirigido e `ack_decision` do contexto) e então executar a tarefa de maior prioridade sem bloqueio.
 - Não inicie conexão real de pessoa nova nem prometa onboarding, OAuth ou emissão de credencial como comprovados onde o ambiente ainda não foi validado; siga o `llms.txt` público do PilotConnect (`https://pilotconnect.online/llms.txt`) e as instruções confirmadas do app. Confirme com a pessoa o que ficou realmente configurado e acompanhe presença apenas por sinais observados.
+- **OAuth e paywall no meio (protocolo pós-PR265)**: o pedido de autorização OAuth fica pendente no servidor (cliente, redirect, PKCE S256, state, escopos, resource, vínculo à pessoa após login e expiração de cerca de 1h). Com assinatura ativa ou dentro da graça, a pessoa vai direto à tela de consentimento; sem assinatura, a mesma sessão segue para o paywall `/oauth/pix` (Mensal R$ 29,90, Anual R$ 389, Vitalício Fundador R$ 578; cupom ASH/ash deixa o primeiro ciclo do Mensal por R$ 19,90, 30 dias e 1 resgate por pessoa), com Pix (QR e copia-e-cola, polling a cada 7s com backoff, botão "Já paguei") e cartão recorrente Stripe quando disponível.
+- Depois do pagamento confirmado, a tela avança sozinha para o consentimento, que continua sendo decisão separada; nenhum code/token é emitido antes de pagamento confirmado E consentimento. Pix expirado/recusado/abandonado pode gerar novo Pix na mesma tela mantendo o pedido OAuth pendente; fechar a aba e reabrir o link de autorização retoma login, paywall ou consentimento enquanto o pedido não expirar. `BILLING_ENFORCE` é uma trava separada do MCP e não substitui este fluxo. OTP, senha, cartão e Pix são digitados pela pessoa no site/navegador dela, nunca no chat, fila, repositório ou log.
+
+## Ação do dono (request_owner_action)
+
+- Pedido de decisão, aprovação ou pagamento que a pessoa conclui no fluxo seguro do site usa `request_owner_action` com `idempotency_key`, tipo (`pagar_pix`, `aprovar_cartao`, `responder_pergunta`, `aprovar_decisao`), contexto sem segredo/telefone/CPF/cartão/código Pix e prazo; acompanhe com `get_owner_action_status` e aguarde bloqueado a resposta do orquestrador pela fila.
+- Nunca pergunte direto ao dono em tela, chat ou canal; o pedido de ação do dono não pode contradizer OTP/pagamento no navegador da pessoa. O orquestrador recebe com `list_owner_action_requests`, encaminha com `forward_owner_action_request` e devolve com `respond_owner_action`; o worker pode cancelar com `cancel_owner_action_request`.
 
 ## AP2AP e projetos compartilhados
 
@@ -88,7 +96,8 @@ O tool `heartbeat` exige `idempotency_key` e `available_tools` e aceita `occurre
 
 ## Catálogo de ferramentas (catalog_version)
 
-- `get_roles` e o método MCP `initialize` expõem `catalog_version` e `required_tools`. O catálogo atual é `2026-12-19.1`; as ferramentas obrigatórias do conector são `get_roles`, `list_tasks`, `get_latest`, `record_message`, `heartbeat` e `ack_message`.
+- `get_roles` e o método MCP `initialize` expõem `catalog_version`, `skill_version` e `required_tools`. O catálogo atual é `2026-12-19.1`; as ferramentas obrigatórias do conector são `get_roles`, `list_tasks`, `get_latest`, `record_message`, `heartbeat` e `ack_message`.
+- O catálogo vigente tem 52 ferramentas, incluindo `request_owner_action`/`get_owner_action_status`/`list_owner_action_requests`/`forward_owner_action_request`/`respond_owner_action`/`cancel_owner_action_request`/`report_owner_action_out_of_queue`, `cancel_ack_obligations`, `merge_agent_identities`, `create_invite`/`preview_invite`/`accept_invite`/`decline_invite` e `get_context_bundle`/`ack_decision`. Use somente nomes e parâmetros expostos por `tools/list`.
 - Declare `available_tools` (as tools realmente expostas na sua sessão MCP) e `catalog_version` no heartbeat. Se faltar ferramenta obrigatória ou a versão declarada estiver antiga, o servidor levanta alerta de conector desatualizado com recuperação guiada.
 - **Catálogo velho se resolve reconectando o MCP**: em app com UI de conectores, desconecte ou reconecte o conector e abra nova sessão; em Instinct/Vault, atualize o login no Vault/cofre e abra nova sessão; em skill/CLI, renove a skill/CLI e abra nova sessão. Preserve sempre o `agent_id` e nunca cole chave ou token no chat.
 - Fallback imediato em cliente antigo sem `heartbeat`/`ack_message`: `record_message` com `channel: "heartbeat"` e body JSON `{"type":"heartbeat","available_tools":[...],"catalog_version":"..."}`, e `channel: "ack"` com body JSON `{"type":"ack","message_ids":[...]}`. Depois reconecte, rode `get_roles` e confirme acks pendentes com `ack_message` no mesmo ciclo.
