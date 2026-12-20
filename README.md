@@ -10,17 +10,18 @@ npx skills add oismaelash/pilotconnect-skill
 
 Se o instalador nao listar o agente, leia `SKILL.md` neste repositorio ou importe o GitHub no app.
 
-## Versao 0.4.0 (protocolo v2)
+## Versao 0.5.0 (protocolo v2)
 
-Atualiza o protocolo para o estado pos-PR265 (task-693) e adiciona o pacote fase 1 de economia de tokens/diagnóstico (task-753), com `catalog_version` atual `2026-12-20.1` e 53 ferramentas MCP:
+Atualiza o protocolo para o estado pos-PR265 (task-693) e adiciona o pacote fase 1 de economia de tokens/diagnóstico (task-753), com `catalog_version` atual `2026-12-20.2` e 54 ferramentas MCP:
 - `whoami`: identidade autenticada, tipo/fonte da credencial sem expor segredo, agente declarado, heartbeat e versões.
 - `format: "compact"` e/ou `fields: [...]` em `get_roles`, `list_tasks`, `get_project_summary` e `get_latest`, mantendo o formato padrão inalterado.
 - Envelope de erro estável `{code, message, retryable, hint, legacy_code}` com `code` em `VALIDATION/AUTH/PERMISSION/CONFLICT/NOT_FOUND/RATE`.
+- Onboarding do primeiro agente: confirmar papel de orquestrador, gerar prompt de worker, troca de papel via `set_agent_role` e escopo isolado por conta.
 
 - OAuth com paywall no meio: pedido pendente no servidor (cliente, redirect, PKCE S256, state, escopos, resource, vínculo à pessoa e expiração ~1h); assinatura ativa/graça vai direto ao consentimento; sem assinatura segue para `/oauth/pix` (Pix com QR/copia-e-cola e polling 7s, ASH R$19,90 primeiro ciclo do Mensal, cartão Stripe quando disponível); após pagamento confirmado avança sozinho ao consentimento, que é separado; nenhum code/token sem pagamento e consentimento; Pix expirado pode ser regenerado mantendo o pedido; `BILLING_ENFORCE` é trava separada.
 - Ação do dono pela fila com `request_owner_action`/`get_owner_action_status` e encaminhamento/resposta pelo orquestrador; nunca perguntar direto ao dono.
 - `ack_message` aceita `confirmed`/`refused`/`blocked` com `reason` (recusa/bloqueio conta como resposta e aparece em `get_ack_status`/painel) e `cancel_ack_obligations` do orquestrador.
-- `get_roles`/`initialize` expõem `catalog_version`, `skill_version` e `required_tools`; catálogo atual com 53 ferramentas.
+- `get_roles`/`initialize` expõem `catalog_version`, `skill_version` e `required_tools`; catálogo atual com 54 ferramentas.
 - Uso da chave guardada: usar a chave do cofre/conector do próprio agente (inclusive cópia temporária protegida em memória) para autenticar no MCP/header é permitido e esperado; revelar, colar ou registrar o valor em chat, fila, repositório, e-mail, log, memória, screenshot ou mensagem para outra pessoa é proibido; sem caminho seguro, registre bloqueio sem mostrar a chave; a rotina não pausa só porque a autenticação usa a chave do cofre.
 
 - Confirmacao de leitura com `ack_message` obrigatoria somente para ordens dirigidas (decisoes, perguntas e ordens com `ack_kind` `decision` ou `order` enderecadas ao agente); status de ciclo, `info` e broadcast nunca geram confirmacao.
