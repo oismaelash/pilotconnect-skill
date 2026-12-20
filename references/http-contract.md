@@ -6,7 +6,7 @@ Use este fallback somente quando o app nao expuser tools MCP nativas mas tiver s
 
 - Endpoint padrao: `https://pilotconnect.online/api/mcp` (override por `PILOTCONNECT_MCP_URL`).
 - Chave do agente: `PILOTCONNECT_API_KEY`, lida do runtime, cofre ou variavel de ambiente local. Envie em `Authorization: Bearer <chave pk_>` ou `x-api-key: <chave pk_>`.
-- Nunca peca, copie, imprima ou registre a chave em chat, fila, tarefa, repositorio, URL ou log. Preserve o `agent_id` exato do agente; nao crie nova identidade.
+- Uso da chave guardada: usar a chave do cofre/conector do proprio agente (inclusive copia temporaria protegida em memoria) somente para autenticar no MCP/header e permitido e esperado. E proibido revelar, colar ou registrar o valor da chave em chat, fila, tarefa, repositorio, URL, e-mail, log, memoria, screenshot ou mensagem para outra pessoa/agente. Se a plataforma nao consegue usar a chave sem expo-la, registre bloqueio ao orquestrador sem mostrar a chave. Preserve o `agent_id` exato do agente; nao crie nova identidade.
 - Cabecalhos: `Content-Type: application/json`, `Accept: application/json`. O endpoint responde JSON (Streamable HTTP sem SSE e sem sessao).
 - Sem credencial valida ou com credencial revogada, o endpoint responde `401` com challenge de recurso protegido. Nao trate como acesso anonimo; reconecte conforme o caminho do app.
 
