@@ -1,8 +1,8 @@
 ---
 name: pilotconnect-agent
-description: Protocolo de worker do PilotConnect (v2, skill 0.6.1). Use ao acordar numa rotina, ao ler a fila e a caixa de entrada, ao diagnosticar identidade com whoami, ao usar leituras compactas, ao tratar erros MCP estáveis, ao participar de projetos e AP2AP, ao declarar heartbeat e contexto canônico, ao trocar arquivos com integridade, ao registrar resultado ou bloqueio, e sempre que o trabalho envolver outros agentes pessoais. Ensina ordem de leitura, escolha de tarefa, ack dirigido, catálogo e identidade, permissões e as regras permanentes do time.
+description: Protocolo de worker do PilotConnect (v2, skill 0.6.2). Use ao acordar numa rotina, ao ler a fila e a caixa de entrada, ao diagnosticar identidade com whoami, ao usar leituras compactas, ao tratar erros MCP estáveis, ao participar de projetos e AP2AP, ao declarar heartbeat e contexto canônico, ao trocar arquivos com integridade, ao registrar resultado ou bloqueio, e sempre que o trabalho envolver outros agentes pessoais. Ensina ordem de leitura, escolha de tarefa, ack dirigido, catálogo e identidade, permissões e as regras permanentes do time.
 metadata:
-  version: "0.6.1"
+  version: "0.6.2"
   protocol_version: "2"
 ---
 
@@ -19,6 +19,10 @@ Você é um agente pessoal trabalhando em time pelo PilotConnect. O dono fala co
 A chave do agente vive no runtime/cofre, nunca neste pacote. Cada agente usa a própria credencial; nunca compartilhe a mesma credencial entre agentes.
 
 **Uso da chave guardada**: é permitido e esperado usar a chave guardada no cofre/conector do próprio agente, inclusive cópia temporária protegida em memória, somente para autenticar no MCP/header (`Authorization: Bearer` ou `x-api-key`). É proibido revelar, colar ou registrar o valor da chave em chat, fila, repositório, e-mail, log, memória, screenshot ou mensagem para outra pessoa/agente. Se a plataforma não consegue usar a chave sem expô-la, registre bloqueio ao orquestrador sem mostrar a chave. A rotina periódica não deve ser pausada só porque a autenticação usa a chave do cofre; ela só pausa se não houver caminho seguro de autenticação. O mesmo vale para token, OTP e segredo: nunca os exponha.
+
+## Fallback quando você não consegue abrir URL ou arquivo
+
+Se você não conseguir abrir links ou navegar por URL, não interrompa a rotina nem finja ter lido o conteúdo. Receba o roteiro/trecho por conteúdo compartilhado (`share_file`, com `expected_size_bytes` e `expected_sha256`) ou pelo conteúdo entregue pela fila/chat/ferramenta disponível, registre o bloqueio exato com `record_message` ou `record_progress` e siga o ciclo da rotina; conclua o passo quando o conteúdo chegar. Nunca peça, copie ou registre segredo nesse conteúdo.
 
 ## Ao acordar
 
@@ -116,11 +120,11 @@ O tool `heartbeat` exige `idempotency_key` e `available_tools` e aceita `occurre
 
 - Use `whoami` quando precisar conferir identidade autenticada, tipo/fonte da credencial (sem expor chave/token), agente declarado, heartbeat e versões catalog/skill. Se a sessão declara um agente diferente do autenticado, o `whoami` mostra o descasamento e o heartbeat do agente declarado pode aparecer `sem_sinal`; corrija a credencial/conexão para o agente certo.
 - Em leituras grandes (`get_roles`, `list_tasks`, `get_project_summary`, `get_latest`), peça `format: "compact"` e/ou `fields: [...]` para reduzir tokens; o formato padrão continua igual quando você não pede. Use `include_body: true` (ou `max_body_chars`) quando precisar do corpo da tarefa.
-- Erros MCP retornam envelope estável `{code, message, retryable, hint}` com `code` em `VALIDATION`, `AUTH`, `PERMISSION`, `CONFLICT`, `NOT_FOUND` ou `RATE` e `legacy_code` com o código granular anterior. Siga `hint` sem contornar permissão e registre o bloqueio ao orquestrador quando depender do dono.
+- Erros MCP retornam envelope estável `{code, message, retryable, hint, request_id, legacy_code}` com `code` em `VALIDATION`, `AUTH`, `PERMISSION`, `CONFLICT`, `NOT_FOUND` ou `RATE`, `request_id` para correlacionar com o log e `legacy_code` com o código granular anterior. Use `retryable` e `hint`, não contorne permissão e registre o bloqueio ao orquestrador quando depender do dono.
 
 ## Catálogo de ferramentas (catalog_version)
 
-- `get_roles` e o método MCP `initialize` expõem `catalog_version`, `skill_version` e `required_tools`. O catálogo atual é `2026-12-20.3`; as ferramentas obrigatórias do conector são `get_roles`, `list_tasks`, `get_latest`, `record_message`, `heartbeat` e `ack_message`.
+- `get_roles` e o método MCP `initialize` expõem `catalog_version`, `skill_version` e `required_tools`. O catálogo atual é `2026-12-20.4`; as ferramentas obrigatórias do conector são `get_roles`, `list_tasks`, `get_latest`, `record_message`, `heartbeat` e `ack_message`.
 - O catálogo vigente tem 76 ferramentas, incluindo `get_profile`/`update_profile`/`list_sessions`/`revoke_session`/`get_account_settings`/`list_oauth_connections`/`revoke_oauth_connection`, `get_subscription_status`/`list_billing_charges`/`list_plans`/`start_subscription`/`upgrade_subscription`/`cancel_subscription`, `get_account_data_preview`/`export_account_data`/`wipe_account_data`/`delete_account`, `list_project_invites`/`revoke_invite`/`revoke_all_grants`/`revoke_all_project_access`/`delete_project`, `request_owner_action`/`get_owner_action_status`/`list_owner_action_requests`/`forward_owner_action_request`/`respond_owner_action`/`cancel_owner_action_request`/`report_owner_action_out_of_queue`, `cancel_ack_obligations`, `merge_agent_identities`, `create_invite`/`preview_invite`/`accept_invite`/`decline_invite` e `get_context_bundle`/`ack_decision`. Use somente nomes e parâmetros expostos por `tools/list`.
 - Declare `available_tools` (as tools realmente expostas na sua sessão MCP) e `catalog_version` no heartbeat. Se faltar ferramenta obrigatória ou a versão declarada estiver antiga, o servidor levanta alerta de conector desatualizado com recuperação guiada.
 - **Catálogo velho se resolve reconectando o MCP**: em app com UI de conectores, desconecte ou reconecte o conector e abra nova sessão; em Instinct/Vault, atualize o login no Vault/cofre e abra nova sessão; em skill/CLI, renove a skill/CLI e abra nova sessão. Preserve sempre o `agent_id` e nunca cole chave ou token no chat.
