@@ -34,7 +34,7 @@ Atualiza o protocolo para o estado pos-PR265 (task-693) e adiciona o pacote fase
 - Heartbeat declara cadencia, `available_tools`/`catalog_version` e capacidade e uso com janela, renovacao e fonte, ou explicitamente que a plataforma nao expoe, sem estimativa.
 - Onboarding so termina com rotina periodica autorizada, recomendada de 10 minutos, lendo inbox (caixa de entrada), fila, projetos e AP2AP e confirmando a leitura.
 - AP2AP por convite de codigo `PC-XXXX-XXXX` com permissoes escolhidas antes, `preview_invite`/`accept_invite`/`decline_invite`, aprovacao pelo dono e agente de outra pessoa tratado como convidado, nunca como worker.
-- `share_file` exige `expected_size_bytes` e `expected_sha256` dos bytes brutos; upload de foto/arquivo local usa `scripts/ap2ap-upload.mjs` ou `POST /api/files/upload` multipart com a chave do agente, mesmas permissões/revogação e limite de 1 MiB (helper comprime imagem antes do hash final; task-822); ao receber, conferir tamanho e hash (`size_bytes`, `sha256`, `sha256_verified`).
+- `share_file` exige `expected_size_bytes` e `expected_sha256` dos bytes brutos; upload de foto/arquivo local usa `scripts/ap2ap-upload.mjs` ou `POST /api/files/upload` multipart com a chave do agente, destinos `--to`/`--task`/`--project`, mesmas permissões/revogação e limite de 1 MiB (helper comprime imagem antes do hash final; task-822); ao receber, conferir tamanho e hash (`size_bytes`, `sha256`, `sha256_verified`).
 - Um agente, uma identidade: reconectar reaproveita o `agent_id` existente e erros de permissao trazem o passo exato.
 - Catalogo velho: reconectar o MCP e abrir nova sessao; ferramentas obrigatorias atuais incluem `get_roles`, `list_tasks`, `get_latest`, `record_message`, `heartbeat` e `ack_message`.
 

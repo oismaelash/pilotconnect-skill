@@ -39,7 +39,7 @@ function parseArgs(argv) {
 const args = parseArgs(process.argv.slice(2));
 if (args.help) {
   console.log(JSON.stringify({
-    usage: "node skills/pilotconnect/scripts/ap2ap-upload.mjs --file /path/file.jpg (--to agent_id | --task task_id) [--description text] [--expires-hours 24] [--max-bytes 1048576] [--base-url https://pilotconnect.online] [--dry-run]",
+    usage: "node skills/pilotconnect/scripts/ap2ap-upload.mjs --file /path/file.jpg (--to agent_id | --task task_id | --project project_id) [--description text] [--expires-hours 24] [--max-bytes 1048576] [--base-url https://pilotconnect.online] [--dry-run]",
     auth: "env PILOTCONNECT_API_KEY (pk_...) or PILOTCONNECT_API_KEY_FILE (0600 path); key is never accepted in argv or printed",
     note: "Images over max-bytes are resized/re-encoded automatically (JPEG) when Pillow/sharp is available; non-images over max are rejected with size/limit.",
   }, null, 2));
@@ -49,8 +49,9 @@ const filePath = args.file;
 if (!filePath) fail("INVALID_ARGS", "--file /path/to/file is required");
 const toAgent = args.to;
 const taskId = args.task;
-if (!toAgent && !taskId) fail("INVALID_ARGS", "provide --to <agent_id> or --task <task_id>");
-if (toAgent && taskId) fail("INVALID_ARGS", "use either --to or --task, not both");
+const project = args.project;
+if (!toAgent && !taskId && !project) fail("INVALID_ARGS", "provide --to <agent_id>, --task <task_id> or --project <project_id>");
+if ([toAgent, taskId, project].filter(Boolean).length > 1) fail("INVALID_ARGS", "use only one of --to, --task or --project");
 const maxBytes = args.max_bytes ? Number(args.max_bytes) : MAX_BYTES_DEFAULT;
 if (!Number.isInteger(maxBytes) || maxBytes < 1 || maxBytes > MAX_BYTES_DEFAULT) fail("INVALID_ARGS", `--max-bytes must be 1-${MAX_BYTES_DEFAULT}`);
 
@@ -171,7 +172,7 @@ if (bytes.length > maxBytes) {
 }
 
 const sha256 = createHash("sha256").update(bytes).digest("hex");
-const result = { ok: true, dry_run: Boolean(args.dry_run), file: { filename, size_bytes: bytes.length, sha256, mime_hint: compressed ? "image/jpeg" : null }, compressed, compression, destination: toAgent ? { recipient_agent_id: toAgent } : { task_id: taskId }, expires_in_hours: args.expires_hours ? Number(args.expires_hours) : 24 };
+const result = { ok: true, dry_run: Boolean(args.dry_run), file: { filename, size_bytes: bytes.length, sha256, mime_hint: compressed ? "image/jpeg" : null }, compressed, compression, destination: toAgent ? { recipient_agent_id: toAgent } : project ? { project } : { task_id: taskId }, expires_in_hours: args.expires_hours ? Number(args.expires_hours) : 24 };
 if (args.dry_run) { console.log(JSON.stringify(result)); process.exit(0); }
 
 const key = await readApiKey();
@@ -182,6 +183,7 @@ form.append("expected_size_bytes", String(bytes.length));
 form.append("expected_sha256", sha256);
 if (toAgent) form.append("recipient_agent_id", toAgent);
 if (taskId) form.append("task_id", taskId);
+if (project) form.append("project", project);
 if (args.description) form.append("description", String(args.description).slice(0, 500));
 if (args.expires_hours) form.append("expires_in_hours", String(args.expires_hours));
 else form.append("expires_in_hours", "24");
