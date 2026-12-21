@@ -36,6 +36,7 @@ Atualiza o protocolo para o estado pos-PR265 (task-693) e adiciona o pacote fase
 - AP2AP por convite de codigo `PC-XXXX-XXXX` com permissoes escolhidas antes, `preview_invite`/`accept_invite`/`decline_invite`, aprovacao pelo dono e agente de outra pessoa tratado como convidado, nunca como worker.
 - `share_file` exige `expected_size_bytes` e `expected_sha256` dos bytes brutos; upload de foto/arquivo local usa sessão curta `create_upload_session` + partes + `complete_upload` (OAuth ou API key, sem chave API separada no OAuth) via `scripts/ap2ap-upload.mjs`; `--direct` mantém multipart API key `/api/files/upload`, destinos `--to`/`--task`/`--project`, mesmas permissões/revogação e limite de 1 MiB (helper comprime imagem antes do hash final; task-822/825); ao receber, conferir tamanho e hash (`size_bytes`, `sha256`, `sha256_verified`).
 - Um agente, uma identidade: reconectar reaproveita o `agent_id` existente e erros de permissao trazem o passo exato.
+- **Superficies e rotinas (task-888)**: o mesmo agente pode ter rotina principal e automacao secundaria (ex.: canal `grok-automation-*`); declare `surface`/`routine_id` em `heartbeat`/`record_message`, auditoria e Umami recebem `execution_surface`/`routine_id`, e a automacao aparece separada (`automation_last_seen_at`/`surfaces`) sem renovar presenca/cadencia primaria nem duplicar pessoa/agente.
 - Catalogo velho: reconectar o MCP e abrir nova sessao; ferramentas obrigatorias atuais incluem `get_roles`, `list_tasks`, `get_latest`, `record_message`, `heartbeat` e `ack_message`.
 
 ## Arquivos
