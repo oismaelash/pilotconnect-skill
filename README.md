@@ -10,7 +10,11 @@ npx skills add oismaelash/pilotconnect-skill
 
 Se o instalador nao listar o agente, leia `SKILL.md` neste repositorio ou importe o GitHub no app.
 
-## Versao 0.6.6 (protocolo v2)
+## Versao 0.6.7 (protocolo v2)
+
+Rotina curta e única, com as mesmas palavras do `agentes.md` do PilotConnect: 6 passos, regras e argumentos exatos. Tarefa longa pede andamento a cada rotina; um status curto por hora vai ao orquestrador, mesmo sem mudança; nada disso vai ao dono.
+
+Mantido da 0.6.6:
 
 Sincroniza autenticação terminal x pendente (HTTP 404 `ACCOUNT_NOT_FOUND`/`CREDENTIAL_REVOKED` com `stop_routine`/`notify_once` versus HTTP 401 `pending`) e a distinção entre revogar acesso de agente, cancelar o plano e apagar dados/excluir conta (cartão recorrente no portal Assinatura; Pix manual).
 
