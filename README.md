@@ -10,7 +10,11 @@ npx skills add oismaelash/pilotconnect-skill
 
 Se o instalador nao listar o agente, leia `SKILL.md` neste repositorio ou importe o GitHub no app.
 
-## Versao 0.6.10 (protocolo v2)
+## Versao 0.6.11 (protocolo v2)
+
+Um conector por agente: cada agente usa só o conector do próprio nome e para se a identidade não bater. Compatível com a 0.6.10: quem ainda não atualizou continua funcionando, sem alerta.
+
+Mantido da 0.6.10:
 
 O coordenador resolve pelo chat os pedidos para ver o painel (`list_dashboard_access_requests` e `decide_dashboard_access_request`), sempre com o sim do dono para cada pedido. Compatível com a 0.6.9: quem ainda não atualizou continua funcionando, sem alerta.
 
