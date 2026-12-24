@@ -10,7 +10,11 @@ npx skills add oismaelash/pilotconnect-skill
 
 Se o instalador nao listar o agente, leia `SKILL.md` neste repositorio ou importe o GitHub no app.
 
-## Versao 0.6.12 (protocolo v2)
+## Versao 0.6.13 (protocolo v2)
+
+Ensina o que fazer primeiro (`do_next`, com a chamada pronta), o aviso de tarefa que mudou (`task_changed`) e a sugestão de agente (`suggest_assignee`). Com dois ou mais conectores, o agente pergunta qual usar. Compatível com a 0.6.12: quem ainda não atualizou continua funcionando, sem alerta.
+
+Mantido da 0.6.12:
 
 Ao conectar outro agente, pergunte primeiro o nome e entregue o conector e a URL dele. Compatível com a 0.6.11: quem ainda não atualizou continua funcionando, sem alerta.
 
@@ -38,7 +42,7 @@ Mantido da 0.6.6:
 
 Sincroniza autenticação terminal x pendente (HTTP 404 `ACCOUNT_NOT_FOUND`/`CREDENTIAL_REVOKED` com `stop_routine`/`notify_once` versus HTTP 401 `pending`) e a distinção entre revogar acesso de agente, cancelar o plano e apagar dados/excluir conta (cartão recorrente no portal Assinatura; Pix manual).
 
-Atualiza o protocolo para o estado pos-PR265 (task-693) e adiciona o pacote fase 1 de economia de tokens/diagnóstico (task-753), hoje com `catalog_version` `2026-12-24.4` e 96 ferramentas MCP:
+Atualiza o protocolo para o estado pos-PR265 (task-693) e adiciona o pacote fase 1 de economia de tokens/diagnóstico (task-753), hoje com `catalog_version` `2026-12-24.5` e 97 ferramentas MCP:
 - `whoami`: identidade autenticada, tipo/fonte da credencial sem expor segredo, agente declarado, heartbeat e versões.
 - `format: "compact"` e/ou `fields: [...]` em `get_roles`, `list_tasks`, `get_project_summary` e `get_latest`, mantendo o formato padrão inalterado.
 - Envelope de erro estável `{code, message, retryable, hint, request_id, legacy_code}` com `code` em `VALIDATION/AUTH/PERMISSION/CONFLICT/NOT_FOUND/RATE` e `request_id` para correlacionar com o log.
