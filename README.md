@@ -10,7 +10,7 @@ npx skills add oismaelash/pilotconnect-skill
 
 Se o instalador nao listar o agente, leia `SKILL.md` neste repositorio ou importe o GitHub no app.
 
-## Versao 0.6.15 (protocolo v2)
+## Versao 0.6.16 (protocolo v2)
 
 O agente confirma quem é pelo campo `you`, conferido pelo servidor, e nunca para a rotina por não achar o próprio nome na lista. Ordem sem resposta fica nas três listas até 7 dias, com quem a deu. Compatível com a 0.6.14: quem ainda não atualizou continua funcionando, sem alerta.
 
