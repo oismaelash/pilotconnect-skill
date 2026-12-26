@@ -10,6 +10,10 @@ npx skills add oismaelash/pilotconnect-skill
 
 Se o instalador nao listar o agente, leia `SKILL.md` neste repositorio ou importe o GitHub no app.
 
+## Versao 0.6.21 (protocolo v2)
+
+Sincroniza o guia do produto com a regra de cadencia diaria 07:00 e o conector exato Grok Chat: `product_help` e a copia `references/guia-do-produto.md` agora ensinam `cadence_times` 07:00 com fuso `America/Sao_Paulo` e o registro so com `message_id` real. Compativel com a 0.6.20: quem ainda nao atualizou continua funcionando, sem alerta.
+
 ## Versao 0.6.20 (protocolo v2)
 
 Cobre o cenario de dois conectores PilotConnect na mesma superficie Grok (`PilotConnect Grok Bot` e `PilotConnect Grok Chat`): a automacao que nomeia o conector exato usa so esse conector e nao pergunta de qual agente e a conversa. Reforca que o agente nunca afirma sucesso sem o `message_id` real retornado pela ferramenta, nunca inventa registro nem id, e declara a cadencia diaria 07:00 no heartbeat com fuso valido. Inclui o guia do produto atualizado. Compativel com a 0.6.19: quem ainda nao atualizou continua funcionando, sem alerta.

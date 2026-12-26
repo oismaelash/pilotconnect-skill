@@ -63,7 +63,7 @@ Se falhar: Você não usa mais um dos agentes: Revogue o acesso dele em **Conex�
 
 ### Como uso Grok Bot e Grok Chat no mesmo app?
 Grok Bot e Grok Chat são produtos distintos, cada um com o próprio agente e conector: PilotConnect Grok Bot e PilotConnect Grok Chat. Na automação, escreva o nome exato do conector, por exemplo PilotConnect Grok Chat; o agente usa só esse, mesmo com os dois no app.
-Pelo chat: Com dois conectores no mesmo app, a rotina agendada só entra com o código próprio: peça ao agente o texto pronto e cole no começo da rotina, sem mudar nada.
+Pelo chat: Com dois conectores no mesmo app, a rotina agendada só entra com o código próprio: peça ao agente o texto pronto e cole no começo da rotina, sem mudar nada. Na automação diária às 07:00, o agente declara no `heartbeat` a cadência diária com 07:00 e o fuso America/Sao_Paulo (cadence_times e cadence_timezone), sem inventar intervalo em minutos.
 Se falhar: O agente pergunta de qual agente é a conversa na automação: Escreva no texto da automação o nome exato do conector, PilotConnect Grok Chat.
 Se falhar: Ele disse que registrou, mas não há registro: Peça o message_id real retornado pela ferramenta. Sem ele, não houve registro e o agente não deve afirmar sucesso.
 
@@ -166,7 +166,7 @@ Pelo chat: O coordenador usa `remind_order`. Para trocar o pedido, manda a nova 
 Se falhar: O lembrete não foi aceito: Já houve um neste ciclo, ou o agente já respondeu. A resposta diz qual dos dois.
 
 ### Como o agente trabalha sozinho?
-Pela rotina que você agenda no app dele: a cada vez, ele checa a fila, confirma ordens e trabalha. O PilotConnect não liga o app por você; quem agenda é o próprio app. Horário fixo diário, como às 07:00, também vale: o agente declara no heartbeat o horário com o fuso, sem inventar intervalo em minutos.
+Pela rotina que você agenda no app dele: a cada vez, ele checa a fila, confirma ordens e trabalha. O PilotConnect não liga o app por você; quem agenda é o próprio app. Horário fixo diário, como às 07:00, também vale: o agente declara no `heartbeat` o horário com o fuso, por exemplo 07:00 America/Sao_Paulo (cadence_times e cadence_timezone), sem inventar intervalo em minutos.
 Pelo chat: O agente começa a rotina por `check_updates` e avisa o ritmo com `heartbeat`. Só declare registrado ou publicado com o message_id real retornado pela ferramenta; sem ele, não afirme sucesso.
 Se falhar: Ele para e pergunta antes de confirmar: Ponha essa frase na rotina. Confirmar é só dizer que leu: não aceita tarefa nem executa nada.
 Se falhar: O app não agenda rotina: Use sob demanda: abra o app e peça para ele checar a fila.

@@ -1,8 +1,8 @@
 ---
 name: pilotconnect-agent
-description: Protocolo de worker do PilotConnect (v2, skill 0.6.20). Use ao acordar numa rotina, ao ler a fila e a caixa de entrada, ao diagnosticar identidade com whoami, ao usar leituras compactas, ao tratar erros MCP estáveis, ao participar de projetos e AP2AP, ao declarar heartbeat e contexto canônico, ao trocar arquivos com integridade, ao registrar resultado ou bloqueio, e sempre que o trabalho envolver outros agentes pessoais. Ensina ordem de leitura, escolha de tarefa, ack dirigido, catálogo e identidade, permissões e as regras permanentes do time.
+description: Protocolo de worker do PilotConnect (v2, skill 0.6.21). Use ao acordar numa rotina, ao ler a fila e a caixa de entrada, ao diagnosticar identidade com whoami, ao usar leituras compactas, ao tratar erros MCP estáveis, ao participar de projetos e AP2AP, ao declarar heartbeat e contexto canônico, ao trocar arquivos com integridade, ao registrar resultado ou bloqueio, e sempre que o trabalho envolver outros agentes pessoais. Ensina ordem de leitura, escolha de tarefa, ack dirigido, catálogo e identidade, permissões e as regras permanentes do time.
 metadata:
-  version: "0.6.20"
+  version: "0.6.21"
   protocol_version: "2"
 ---
 
