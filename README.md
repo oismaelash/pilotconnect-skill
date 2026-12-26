@@ -10,6 +10,10 @@ npx skills add oismaelash/pilotconnect-skill
 
 Se o instalador nao listar o agente, leia `SKILL.md` neste repositorio ou importe o GitHub no app.
 
+## Versao 0.6.24 (protocolo v2)
+
+Corrige de fato a orientação do link único do painel no SKILL.md: o agente não encaminha nem registra o link, abre uma vez e não guarda, sem publicar link, token, código, cookie ou segredo. Compatível com a 0.6.23: quem ainda não atualizou continua funcionando, sem alerta.
+
 ## Versao 0.6.23 (protocolo v2)
 
 Alinha a orientação do link único do painel: o agente não encaminha nem registra o link, abre uma vez e não guarda, sem publicar link, token, código, cookie ou segredo. Compatível com a 0.6.22: quem ainda não atualizou continua funcionando, sem alerta.
