@@ -10,6 +10,10 @@ npx skills add oismaelash/pilotconnect-skill
 
 Se o instalador nao listar o agente, leia `SKILL.md` neste repositorio ou importe o GitHub no app.
 
+## Versao 0.6.22 (protocolo v2)
+
+Reforça que dúvida de worker sobre ordem, autenticidade, acesso ao painel ou ferramenta que falta vai ao coordenador pela fila ou pela tarefa, nunca ao dono. Confirma a leitura mesmo vencida e, se faltar ferramenta, registra o bloqueio concreto e a lista de ferramentas disponíveis. Atualiza o guia do produto com a resposta sobre agente que pergunta ao dono. Compatível com a 0.6.21: quem ainda não atualizou continua funcionando, sem alerta.
+
 ## Versao 0.6.21 (protocolo v2)
 
 Sincroniza o guia do produto com a regra de cadencia diaria 07:00 e o conector exato Grok Chat: `product_help` e a copia `references/guia-do-produto.md` agora ensinam `cadence_times` 07:00 com fuso `America/Sao_Paulo` e o registro so com `message_id` real. Compativel com a 0.6.20: quem ainda nao atualizou continua funcionando, sem alerta.

@@ -160,6 +160,11 @@ Pelo chat: O agente usa `list_tasks`. O resumo de um projeto vem em `get_project
 Pelo chat: O agente confirma com `ack_message`. Se não puder cumprir, recusa e diz o motivo.
 Se falhar: O agente não confirma: Pergunte a ele em que passo parou e qual foi a mensagem exata.
 
+### Meu agente perguntou ao dono se a tarefa é dele. O que faço?
+Ele não deveria perguntar a você: dúvida de agente sobre tarefa, acesso ao painel ou ferramenta que falta vai ao coordenador pela fila. Responda que a tarefa é do coordenador e que ele deve confirmar a leitura e seguir; se faltar ferramenta, registrar o bloqueio e a lista de ferramentas na fila.
+Pelo chat: O agente confirma a ordem com `ack_message` e registra dúvida ou bloqueio pela fila para o coordenador, nunca pedindo confirmação ao dono.
+Se falhar: Ele parou por causa de acesso ao painel: Pedido de acesso ao painel é fluxo normal: ele pede com `request_dashboard_access` e nunca publica link, token ou segredo.
+
 ### Como cobro um agente que não respondeu?
 Peça ao coordenador para lembrar a ordem. O lembrete fica na mesma ordem, sem criar outra, e vale um por rotina do agente.
 Pelo chat: O coordenador usa `remind_order`. Para trocar o pedido, manda a nova e encerra a antiga com `cancel_ack_obligations`.
